@@ -12,6 +12,7 @@ export default function App() {
 
    // Prevent multiple requests immediately
   const loadingRef = useRef(false);
+  const isIntersectingRef = useRef(false);
   
   const loadUsers = useCallback(async function () {
     if (loadingRef.current) {
@@ -19,9 +20,9 @@ export default function App() {
     }
     if (!hasMore) return;
     loadingRef.current = true;
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
       const response = await fetch(`${FETCH_URL}/api/users?cursor=${cursor}&limit=10`);
       if (!response.ok) {
         throw new Error(`HTTP error: ${response.status}`);
@@ -44,10 +45,11 @@ export default function App() {
       loadingRef.current = false;
     }
   }, [cursor, hasMore]);
+
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => { 
-      const entry = entries[0];
-      if (entry.isIntersecting) { // if end reached or this hidden element is being exposed in next future
+      isIntersectingRef.current = entries[0].isIntersecting;
+      if (isIntersectingRef.current) { // if end reached or this hidden element is being exposed in next future
         loadUsers();
       }
     }, { rootMargin: "0px"} );
@@ -57,8 +59,10 @@ export default function App() {
     return () => observer.disconnect();
   }, [loadUsers]);
 
+  // Initial Load
   useEffect(() => {
     loadUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
