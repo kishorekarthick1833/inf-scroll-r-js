@@ -22,14 +22,14 @@ export default function App() {
     try {
       setLoading(true);
       setError(null);
-      const responseObject = await fetch(`${FETCH_URL}/api/users?cursor=${cursor}&limit=10`);
-      if (!responseObject.ok) {
-        throw new Error(`HTTP error: ${responseObject.status}`);
+      const response = await fetch(`${FETCH_URL}/api/users?cursor=${cursor}&limit=10`);
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
       }
-      const resultObject = await responseObject.json();
-      const a = resultObject.users;
-      const b = resultObject.nextCursor;
-      const c = resultObject.hasMore;
+      const data = await response.json();
+      const a = data.users;
+      const b = data.nextCursor;
+      const c = data.hasMore;
       console.log(a, b, c);
       setUsers(prev => [...prev, ...a]);
       setCursor(b);
